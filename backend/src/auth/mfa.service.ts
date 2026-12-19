@@ -3,7 +3,7 @@ import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes, ra
 import * as QRCode from 'qrcode';
 import { UsersService } from '../users/users.service';
 import { AuditoriaService, EVENTOS } from './auditoria.service';
-import { enviarCorreo, NOMBRE_PORTAL } from './correo';
+import { aviso, codigo as codigoCorreo, enviarCorreo, NOMBRE_PORTAL, parrafo, titulo } from './correo';
 
 // Verificación en dos pasos (obligatoria). Cada cuenta usa al menos uno de dos métodos:
 // - App autenticadora (TOTP, RFC 6238): la clave se guarda cifrada con AES-256-GCM (llave
@@ -161,9 +161,11 @@ export class MfaService {
       u.email, nombre, `Tu código de acceso · ${EMISOR}`,
       `Hola ${nombre},\n\nTu código de verificación de ${EMISOR} es: ${codigo}\n\n` +
         `Vence en ${CODIGO_MIN} minutos y sirve una sola vez. Si no intentaste ingresar, cambia tu contraseña.`,
-      `<p>Hola ${nombre.replace(/[<>&"']/g, '')},</p><p>Tu código de verificación de <strong>${EMISOR}</strong> es:</p>` +
-        `<p style="font-size:28px;font-weight:700;letter-spacing:6px">${codigo}</p>` +
-        `<p>Vence en ${CODIGO_MIN} minutos y sirve una sola vez. Si no intentaste ingresar, cambia tu contraseña.</p>`,
+      titulo('Tu código de verificación') +
+        parrafo(`Hola ${nombre.replace(/[<>&"']/g, '')},`) +
+        parrafo(`Tu código de verificación de <strong>${EMISOR}</strong> es:`) +
+        codigoCorreo(codigo, CODIGO_MIN) +
+        aviso('Si no intentaste ingresar, cambia tu contraseña.'),
     );
     return true;
   }
@@ -212,10 +214,12 @@ Pediste ingresar sin tu app autenticadora. Tu código es: ${codigo}
 ` +
         `Vence en ${RECUPERAR_MIN} minutos y sirve una sola vez. Después tendrás que configurar la app de nuevo. ` +
         `Si no fuiste tú, cambia tu contraseña.`,
-      `<p>Hola ${nombre.replace(/[<>&"']/g, '')},</p><p>Pediste ingresar sin tu app autenticadora. Tu código es:</p>` +
-        `<p style="font-size:28px;font-weight:700;letter-spacing:6px">${codigo}</p>` +
-        `<p>Vence en ${RECUPERAR_MIN} minutos y sirve una sola vez. Después tendrás que configurar la app de nuevo. ` +
-        `Si no fuiste tú, cambia tu contraseña.</p>`,
+      titulo('Recupera el acceso a tu cuenta') +
+        parrafo(`Hola ${nombre.replace(/[<>&"']/g, '')},`) +
+        parrafo('Pediste ingresar sin tu app autenticadora. Tu código es:') +
+        codigoCorreo(codigo, RECUPERAR_MIN) +
+        parrafo('Después tendrás que configurar la app de nuevo.') +
+        aviso('Si no fuiste tú, cambia tu contraseña.'),
     );
     return true;
   }

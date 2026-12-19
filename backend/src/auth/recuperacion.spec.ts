@@ -10,6 +10,7 @@ import { JwtStrategy } from './jwt.strategy';
 // Los correos no salen: se captura el código enviado.
 const enviados: string[] = [];
 jest.mock('./correo', () => ({
+  ...jest.requireActual('./correo'),
   enviarCorreo: jest.fn(async (_a: string, _n: string, _s: string, texto: string) => {
     enviados.push(texto);
   }),
