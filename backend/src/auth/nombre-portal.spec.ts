@@ -31,7 +31,8 @@ describe('nombre descriptivo del portal en correos y QR', () => {
   it('encabezado y pie del correo muestran el nombre del portal', () => {
     const html = documento('Asunto', '<p>Hola</p>');
     expect(html).toContain('>Alquiler de vivienda</span>');
-    expect(html).toContain('Correo automático de Alquiler de vivienda.');
+    expect(html).toContain('Correo automático de <a ');
+    expect(html).toContain('>Alquiler de vivienda</a>.');
     expect(html).not.toMatch(/colombia\s*tech/i);
   });
 
